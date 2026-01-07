@@ -1,0 +1,1041 @@
+{smcl}
+{com}{sf}{ul off}{txt}{.-}
+      name:  {res}<unnamed>
+       {txt}log:  {res}C:\Users\aksha\OneDrive\Desktop\NITI Aayog\final_log_1.smcl
+  {txt}log type:  {res}smcl
+ {txt}opened on:  {res} 7 Jan 2026, 14:24:49
+
+{com}. import excel "C:\Users\aksha\OneDrive\Desktop\NITI Aayog\State_data_18_states.xlsx", sheet("Sheet1")
+{res}{text}(17 vars, 181 obs)
+
+{com}. drop in 1
+{txt}(1 observation deleted)
+
+{com}. rename A State
+{res}
+{com}. 
+. rename B Year
+{res}
+{com}. 
+. rename C Dev_exp
+{res}
+{com}. 
+. rename D Gross_fiscal_deficit
+{res}
+{com}. 
+. rename E Interest_payment
+{res}
+{com}. 
+. rename F Outstanding_liabilities
+{res}
+{com}. 
+. rename G dropout_rate_secondary
+{res}
+{com}. 
+. rename H Infant_mortality
+{res}
+{com}. 
+. rename I gross_enrolment_ratio
+{res}
+{com}. 
+. rename J Net_per_capita_GSDP
+{res}
+{com}. 
+. rename K Total_Accounts
+{res}
+{com}. 
+. rename L Deposits
+{res}
+{com}. 
+. rename M Average_Deposits
+{res}
+{com}. 
+. rename N pc_electricity_consumption
+{res}
+{com}. 
+. rename O perc_health_insurance
+{res}
+{com}. 
+. rename P percentage_pucca_house
+{res}
+{com}. 
+. rename Q Persons_per_room_sleeping
+{res}
+{com}. destring Year, replace
+{txt}Year: all characters numeric; {res}replaced {txt}as {res}int
+
+{com}. 
+. destring Dev_exp Gross_fiscal_deficit Interest_payment Outstanding_liabilities dropout_rate_secondary Infant_mortality gross_enrolment_ratio Net_per_capita_GSDP Total_Accounts Deposits Average_Deposits pc_electricity_consumption perc_health_insurance percentage_pucca_house Persons_per_room_sleeping, replace ignore(",")
+{txt}Dev_exp: all characters numeric; {res}replaced {txt}as {res}double
+{txt}Gross_fiscal_deficit: all characters numeric; {res}replaced {txt}as {res}double
+{txt}Interest_payment: all characters numeric; {res}replaced {txt}as {res}double
+{txt}Outstanding_liabilities: all characters numeric; {res}replaced {txt}as {res}double
+{txt}dropout_rate_secondary: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(20 missing values generated)
+{res}{txt}Infant_mortality: all characters numeric; {res}replaced {txt}as {res}byte
+{txt}gross_enrolment_ratio: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(36 missing values generated)
+{res}{txt}Net_per_capita_GSDP: all characters numeric; {res}replaced {txt}as {res}long
+{txt}(1 missing value generated)
+{res}{txt}Total_Accounts: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(18 missing values generated)
+{res}{txt}Deposits: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(18 missing values generated)
+{res}{txt}Average_Deposits: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(18 missing values generated)
+{res}{txt}pc_electricity_consumption: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(19 missing values generated)
+{res}{txt}perc_health_insurance: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(144 missing values generated)
+{res}{txt}percentage_pucca_house: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(144 missing values generated)
+{res}{txt}Persons_per_room_sleeping: all characters numeric; {res}replaced {txt}as {res}double
+{txt}(144 missing values generated)
+{res}
+{com}. 
+. 
+. 
+. encode State, gen(state_id)
+
+. 
+. xtset state_id Year
+{res}
+{col 1}{txt:Panel variable: }{res:state_id}{txt: (strongly balanced)}
+{p 1 16 2}{txt:Time variable: }{res:Year}{txt:, }{res:{bind:2014}}{txt: to }{res:{bind:2023}}{p_end}
+{txt}{col 10}Delta: {res}1 unit
+
+{com}. egen z_dropout = std(dropout_rate_secondary)
+{txt}(20 missing values generated)
+
+{com}. 
+. egen z_ger     = std(gross_enrolment_ratio)
+{txt}(36 missing values generated)
+
+{com}. 
+. egen z_nsdp    = std(Net_per_capita_GSDP)
+{txt}(1 missing value generated)
+
+{com}. 
+. egen z_elec    = std(pc_electricity_consumption)
+{txt}(19 missing values generated)
+
+{com}. 
+. egen z_ins     = std(perc_health_insurance)
+{txt}(144 missing values generated)
+
+{com}. 
+. egen z_pucca   = std(percentage_pucca_house)
+{txt}(144 missing values generated)
+
+{com}. 
+. egen z_room    = std(Persons_per_room_sleeping)
+{txt}(144 missing values generated)
+
+{com}. 
+. 
+. 
+. * Invert where higher = better
+
+. 
+. replace z_ger   = -z_ger
+{txt}(144 real changes made)
+
+{com}. 
+. replace z_nsdp  = -z_nsdp
+{txt}(179 real changes made)
+
+{com}. 
+. replace z_elec  = -z_elec
+{txt}(161 real changes made)
+
+{com}. 
+. replace z_ins   = -z_ins
+{txt}(36 real changes made)
+
+{com}. 
+. replace z_pucca = -z_pucca
+{txt}(36 real changes made)
+
+{com}. gen ineq_raw = z_dropout + z_ger + z_nsdp + z_elec + 2*z_ins + 2*z_pucca + 2*z_room
+{txt}(144 missing values generated)
+
+{com}. egen min_ineq = min(ineq_raw)
+
+. 
+. egen max_ineq = max(ineq_raw)
+
+. 
+. 
+. 
+. gen inequality_01 = (ineq_raw - min_ineq) / (max_ineq - min_ineq)
+{txt}(144 missing values generated)
+
+{com}. egen z_gfd   = std(Gross_fiscal_deficit)
+
+. 
+. egen z_int   = std(Interest_payment)
+
+. 
+. egen z_debt  = std(Outstanding_liabilities)
+
+. 
+. egen z_dev   = std(Dev_exp)
+
+. 
+. 
+. 
+. gen dev_share = Dev_exp / (Dev_exp + Interest_payment)
+
+. 
+. egen z_dev_share = std(dev_share)
+
+. * Fiscal deficit
+
+. 
+. xtreg inequality_01 z_gfd i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8877{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0235{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1062{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    76.31
+{txt}corr(u_i, Xb) = {res}-0.0108{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}{col 14}{res}{space 2}   .00815{col 26}{space 2} .0136266{col 37}{space 1}    0.60{col 46}{space 3}0.558{col 54}{space 4}-.0205996{col 67}{space 3} .0368997
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1601946{col 26}{space 2} .0155124{col 37}{space 1}  -10.33{col 46}{space 3}0.000{col 54}{space 4}-.1929229{col 67}{space 3}-.1274664
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2}  .561356{col 26}{space 2} .0100282{col 37}{space 1}   55.98{col 46}{space 3}0.000{col 54}{space 4} .5401984{col 67}{space 3} .5825136
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .22853257
+     {txt}sigma_e {c |} {res} .04236411
+         {txt}rho {c |} {res} .96677792{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg inequality_01 L.z_gfd i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8853{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0044{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1104{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    66.70
+{txt}corr(u_i, Xb) = {res}-0.0031{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}
+{space 9}L1. {c |}{col 14}{res}{space 2} .0063472{col 26}{space 2} .0360811{col 37}{space 1}    0.18{col 46}{space 3}0.862{col 54}{space 4}-.0697773{col 67}{space 3} .0824716
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1609717{col 26}{space 2} .0222284{col 37}{space 1}   -7.24{col 46}{space 3}0.000{col 54}{space 4}-.2078696{col 67}{space 3}-.1140739
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .5626881{col 26}{space 2} .0261236{col 37}{space 1}   21.54{col 46}{space 3}0.000{col 54}{space 4} .5075722{col 67}{space 3}  .617804
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .22793623
+     {txt}sigma_e {c |} {res} .04281163
+         {txt}rho {c |} {res} .96592468{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. * Interest burden
+
+. 
+. xtreg inequality_01 z_int i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9056{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0044{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.0986{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    77.55
+{txt}corr(u_i, Xb) = {res}-0.1032{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_int {c |}{col 14}{res}{space 2}   .07647{col 26}{space 2} .0489115{col 37}{space 1}    1.56{col 46}{space 3}0.136{col 54}{space 4}-.0267243{col 67}{space 3} .1796642
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.2045544{col 26}{space 2} .0315118{col 37}{space 1}   -6.49{col 46}{space 3}0.000{col 54}{space 4}-.2710386{col 67}{space 3}-.1380702
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2}  .599471{col 26}{space 2} .0266068{col 37}{space 1}   22.53{col 46}{space 3}0.000{col 54}{space 4} .5433356{col 67}{space 3} .6556064
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .23103589
+     {txt}sigma_e {c |} {res}  .0388397
+         {txt}rho {c |} {res} .97251541{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg inequality_01 L.z_int i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9016{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0069{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1098{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    72.78
+{txt}corr(u_i, Xb) = {res}-0.0633{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_int {c |}
+{space 9}L1. {c |}{col 14}{res}{space 2} .0680866{col 26}{space 2} .0479887{col 37}{space 1}    1.42{col 46}{space 3}0.174{col 54}{space 4}-.0331606{col 67}{space 3} .1693338
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1969174{col 26}{space 2} .0302756{col 37}{space 1}   -6.50{col 46}{space 3}0.000{col 54}{space 4}-.2607933{col 67}{space 3}-.1330415
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .6021874{col 26}{space 2} .0315323{col 37}{space 1}   19.10{col 46}{space 3}0.000{col 54}{space 4} .5356601{col 67}{space 3} .6687147
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .22874351
+     {txt}sigma_e {c |} {res} .03966958
+         {txt}rho {c |} {res} .97080231{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. * Debt burden
+
+. 
+. xtreg inequality_01 z_debt i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9081{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0195{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1194{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    77.22
+{txt}corr(u_i, Xb) = {res}-0.0975{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 6}z_debt {c |}{col 14}{res}{space 2} .0993668{col 26}{space 2} .0542092{col 37}{space 1}    1.83{col 46}{space 3}0.084{col 54}{space 4}-.0150047{col 67}{space 3} .2137383
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2} -.217693{col 26}{space 2} .0362455{col 37}{space 1}   -6.01{col 46}{space 3}0.000{col 54}{space 4}-.2941644{col 67}{space 3}-.1412216
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .6184717{col 26}{space 2} .0341143{col 37}{space 1}   18.13{col 46}{space 3}0.000{col 54}{space 4} .5464969{col 67}{space 3} .6904466
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .22822144
+     {txt}sigma_e {c |} {res}  .0383245
+         {txt}rho {c |} {res} .97257398{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg inequality_01 L.z_debt i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9004{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0235{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1331{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    71.51
+{txt}corr(u_i, Xb) = {res}-0.0229{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 6}z_debt {c |}
+{space 9}L1. {c |}{col 14}{res}{space 2} .0729406{col 26}{space 2} .0554164{col 37}{space 1}    1.32{col 46}{space 3}0.206{col 54}{space 4}-.0439779{col 67}{space 3}  .189859
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.2003913{col 26}{space 2} .0349693{col 37}{space 1}   -5.73{col 46}{space 3}0.000{col 54}{space 4}-.2741702{col 67}{space 3}-.1266125
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .6124957{col 26}{space 2} .0417716{col 37}{space 1}   14.66{col 46}{space 3}0.000{col 54}{space 4} .5243654{col 67}{space 3} .7006261
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .22526861
+     {txt}sigma_e {c |} {res}  .0399067
+         {txt}rho {c |} {res} .96957221{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. * Development spending
+
+. 
+. xtreg inequality_01 z_dev i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        36
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8890{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.1548{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1980{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}17{txt}){col 67}={col 70}{res}    84.65
+{txt}corr(u_i, Xb) = {res}0.0960{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_dev {c |}{col 14}{res}{space 2} .0414409{col 26}{space 2}  .059052{col 37}{space 1}    0.70{col 46}{space 3}0.492{col 54}{space 4}-.0831479{col 67}{space 3} .1660297
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1772172{col 26}{space 2} .0360969{col 37}{space 1}   -4.91{col 46}{space 3}0.000{col 54}{space 4}-.2533751{col 67}{space 3}-.1010594
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2}  .578399{col 26}{space 2}  .032533{col 37}{space 1}   17.78{col 46}{space 3}0.000{col 54}{space 4} .5097604{col 67}{space 3} .6470377
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .21728605
+     {txt}sigma_e {c |} {res} .04211525
+         {txt}rho {c |} {res} .96379249{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. xtreg Dev_exp Gross_fiscal_deficit Outstanding_liabilities i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}       180
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8449{col 63}{txt}min{col 67}={col 69}{res}        10
+{txt}     Between = {res}0.7450{col 63}{txt}avg{col 67}={col 69}{res}      10.0
+{txt}     Overall = {res}0.7366{col 63}{txt}max{col 67}={col 69}{res}        10
+
+{txt}{col 49}F({res}11{txt}, {res}17{txt}){col 67}={col 70}{res}    30.61
+{txt}corr(u_i, Xb) = {res}0.3691{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 89:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 24}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 25}{c |}{col 37}    Robust
+{col 1}                Dev_exp{col 25}{c |} Coefficient{col 37}  std. err.{col 49}      t{col 57}   P>|t|{col 65}     [95% con{col 78}f. interval]
+{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 3}Gross_fiscal_deficit {c |}{col 25}{res}{space 2} .4482601{col 37}{space 2} .1691064{col 48}{space 1}    2.65{col 57}{space 3}0.017{col 65}{space 4} .0914769{col 78}{space 3} .8050433
+{txt}Outstanding_liabilities {c |}{col 25}{res}{space 2} .1743588{col 37}{space 2} .0546109{col 48}{space 1}    3.19{col 57}{space 3}0.005{col 65}{space 4} .0591399{col 78}{space 3} .2895776
+{txt}{space 23} {c |}
+{space 19}Year {c |}
+{space 18}2015  {c |}{col 25}{res}{space 2} 3539.141{col 37}{space 2} 2675.851{col 48}{space 1}    1.32{col 57}{space 3}0.203{col 65}{space 4}-2106.411{col 78}{space 3} 9184.692
+{txt}{space 18}2016  {c |}{col 25}{res}{space 2} 7322.081{col 37}{space 2} 4227.946{col 48}{space 1}    1.73{col 57}{space 3}0.101{col 65}{space 4}-1598.105{col 78}{space 3} 16242.27
+{txt}{space 18}2017  {c |}{col 25}{res}{space 2} 12068.64{col 37}{space 2} 5317.051{col 48}{space 1}    2.27{col 57}{space 3}0.037{col 65}{space 4} 850.6393{col 78}{space 3} 23286.64
+{txt}{space 18}2018  {c |}{col 25}{res}{space 2}  15551.1{col 37}{space 2} 5869.543{col 48}{space 1}    2.65{col 57}{space 3}0.017{col 65}{space 4} 3167.448{col 78}{space 3} 27934.76
+{txt}{space 18}2019  {c |}{col 25}{res}{space 2} 12917.82{col 37}{space 2} 6404.641{col 48}{space 1}    2.02{col 57}{space 3}0.060{col 65}{space 4}-594.7942{col 78}{space 3} 26430.43
+{txt}{space 18}2020  {c |}{col 25}{res}{space 2} 3381.362{col 37}{space 2}  9044.32{col 48}{space 1}    0.37{col 57}{space 3}0.713{col 65}{space 4}-15700.49{col 78}{space 3} 22463.21
+{txt}{space 18}2021  {c |}{col 25}{res}{space 2} 17427.99{col 37}{space 2} 11069.56{col 48}{space 1}    1.57{col 57}{space 3}0.134{col 65}{space 4}-5926.746{col 78}{space 3} 40782.73
+{txt}{space 18}2022  {c |}{col 25}{res}{space 2} 25578.14{col 37}{space 2}  12028.9{col 48}{space 1}    2.13{col 57}{space 3}0.048{col 65}{space 4} 199.3694{col 78}{space 3}  50956.9
+{txt}{space 18}2023  {c |}{col 25}{res}{space 2} 34450.26{col 37}{space 2} 15256.67{col 48}{space 1}    2.26{col 57}{space 3}0.037{col 65}{space 4} 2261.494{col 78}{space 3} 66639.03
+{txt}{space 23} {c |}
+{space 18}_cons {c |}{col 25}{res}{space 2} 33890.65{col 37}{space 2} 9292.416{col 48}{space 1}    3.65{col 57}{space 3}0.002{col 65}{space 4} 14285.36{col 78}{space 3} 53495.93
+{txt}{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+                sigma_u {c |} {res} 33966.043
+                {txt}sigma_e {c |} {res} 14457.695
+                    {txt}rho {c |} {res} .84661164{txt}   (fraction of variance due to u_i)
+{hline 24}{c BT}{hline 64}
+
+{com}. 
+. xtreg Dev_exp L.Gross_fiscal_deficit L.Outstanding_liabilities i.Year, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}       162
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}        18
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.7966{col 63}{txt}min{col 67}={col 69}{res}         9
+{txt}     Between = {res}0.7441{col 63}{txt}avg{col 67}={col 69}{res}       9.0
+{txt}     Overall = {res}0.7078{col 63}{txt}max{col 67}={col 69}{res}         9
+
+{txt}{col 49}F({res}10{txt}, {res}17{txt}){col 67}={col 70}{res}    34.31
+{txt}corr(u_i, Xb) = {res}0.4187{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 89:(Std. err. adjusted for {res:18} clusters in {res:state_id})}
+{hline 24}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 25}{c |}{col 37}    Robust
+{col 1}                Dev_exp{col 25}{c |} Coefficient{col 37}  std. err.{col 49}      t{col 57}   P>|t|{col 65}     [95% con{col 78}f. interval]
+{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 3}Gross_fiscal_deficit {c |}
+{space 20}L1. {c |}{col 25}{res}{space 2} .2070492{col 37}{space 2} .1055884{col 48}{space 1}    1.96{col 57}{space 3}0.066{col 65}{space 4}-.0157228{col 78}{space 3} .4298212
+{txt}{space 23} {c |}
+Outstanding_liabilities {c |}
+{space 20}L1. {c |}{col 25}{res}{space 2} .2009097{col 37}{space 2} .0509344{col 48}{space 1}    3.94{col 57}{space 3}0.001{col 65}{space 4} .0934476{col 78}{space 3} .3083719
+{txt}{space 23} {c |}
+{space 19}Year {c |}
+{space 18}2016  {c |}{col 25}{res}{space 2} 4837.664{col 37}{space 2} 2674.486{col 48}{space 1}    1.81{col 57}{space 3}0.088{col 65}{space 4}-805.0079{col 78}{space 3} 10480.34
+{txt}{space 18}2017  {c |}{col 25}{res}{space 2}  3996.53{col 37}{space 2} 5081.418{col 48}{space 1}    0.79{col 57}{space 3}0.442{col 65}{space 4}-6724.326{col 78}{space 3} 14717.39
+{txt}{space 18}2018  {c |}{col 25}{res}{space 2} 9623.755{col 37}{space 2} 5050.974{col 48}{space 1}    1.91{col 57}{space 3}0.074{col 65}{space 4}-1032.869{col 78}{space 3} 20280.38
+{txt}{space 18}2019  {c |}{col 25}{res}{space 2} 7593.088{col 37}{space 2} 5891.083{col 48}{space 1}    1.29{col 57}{space 3}0.215{col 65}{space 4} -4836.01{col 78}{space 3} 20022.19
+{txt}{space 18}2020  {c |}{col 25}{res}{space 2} 6303.175{col 37}{space 2} 7449.375{col 48}{space 1}    0.85{col 57}{space 3}0.409{col 65}{space 4}-9413.632{col 78}{space 3} 22019.98
+{txt}{space 18}2021  {c |}{col 25}{res}{space 2} 11148.89{col 37}{space 2} 9416.237{col 48}{space 1}    1.18{col 57}{space 3}0.253{col 65}{space 4}-8717.635{col 78}{space 3} 31015.41
+{txt}{space 18}2022  {c |}{col 25}{res}{space 2} 21311.14{col 37}{space 2} 11143.69{col 48}{space 1}    1.91{col 57}{space 3}0.073{col 65}{space 4}-2199.998{col 78}{space 3} 44822.27
+{txt}{space 18}2023  {c |}{col 25}{res}{space 2} 34718.45{col 37}{space 2} 13864.81{col 48}{space 1}    2.50{col 57}{space 3}0.023{col 65}{space 4} 5466.251{col 78}{space 3} 63970.64
+{txt}{space 23} {c |}
+{space 18}_cons {c |}{col 25}{res}{space 2} 44621.59{col 37}{space 2} 8627.041{col 48}{space 1}    5.17{col 57}{space 3}0.000{col 65}{space 4} 26420.12{col 78}{space 3} 62823.06
+{txt}{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+                sigma_u {c |} {res} 37084.625
+                {txt}sigma_e {c |} {res} 15527.252
+                    {txt}rho {c |} {res}  .8508409{txt}   (fraction of variance due to u_i)
+{hline 24}{c BT}{hline 64}
+
+{com}. bysort state_id (Year): gen base_gsdp_tmp = Net_per_capita_GSDP if Year==2015
+{txt}(162 missing values generated)
+
+{com}. 
+. bysort state_id: egen base_gsdp = max(base_gsdp_tmp)
+
+. 
+. 
+. 
+. egen median_gsdp = median(base_gsdp)
+
+. 
+. gen rich_state = base_gsdp > median_gsdp
+
+. 
+. 
+. 
+. label define richlbl 0 "Poorer states" 1 "Richer states"
+
+. 
+. label values rich_state richlbl
+
+. * Fiscal deficit
+
+. 
+. xtreg inequality_01 z_gfd i.Year if rich_state==0, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        18
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9206{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.1372{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1804{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}8{txt}){col 67}={col 70}{res}    48.46
+{txt}corr(u_i, Xb) = {res}-0.0087{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}{col 14}{res}{space 2} .0033255{col 26}{space 2} .0150735{col 37}{space 1}    0.22{col 46}{space 3}0.831{col 54}{space 4} -.031434{col 67}{space 3}  .038085
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1724164{col 26}{space 2} .0185097{col 37}{space 1}   -9.31{col 46}{space 3}0.000{col 54}{space 4}-.2150999{col 67}{space 3}-.1297329
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .7096308{col 26}{space 2} .0118444{col 37}{space 1}   59.91{col 46}{space 3}0.000{col 54}{space 4} .6823175{col 67}{space 3} .7369442
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res}  .1900152
+     {txt}sigma_e {c |} {res} .04068496
+         {txt}rho {c |} {res} .95616471{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg inequality_01 z_gfd i.Year if rich_state==1, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        18
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8572{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0539{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1843{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}8{txt}){col 67}={col 70}{res}   131.67
+{txt}corr(u_i, Xb) = {res}0.0203{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}{col 14}{res}{space 2} .0134166{col 26}{space 2} .0377871{col 37}{space 1}    0.36{col 46}{space 3}0.732{col 54}{space 4}-.0737206{col 67}{space 3} .1005538
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}  -.15107{col 26}{space 2} .0401083{col 37}{space 1}   -3.77{col 46}{space 3}0.005{col 54}{space 4}-.2435598{col 67}{space 3}-.0585802
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .4138963{col 26}{space 2} .0258515{col 37}{space 1}   16.01{col 46}{space 3}0.000{col 54}{space 4} .3542826{col 67}{space 3} .4735101
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .16655103
+     {txt}sigma_e {c |} {res} .04731912
+         {txt}rho {c |} {res} .92530945{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. xtreg inequality_01 L.z_gfd i.Year if rich_state==0, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        18
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9227{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0186{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.2008{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}8{txt}){col 67}={col 70}{res}    42.07
+{txt}corr(u_i, Xb) = {res}0.0082{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0001
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}
+{space 9}L1. {c |}{col 14}{res}{space 2}-.0336424{col 26}{space 2} .0815162{col 37}{space 1}   -0.41{col 46}{space 3}0.691{col 54}{space 4}-.2216191{col 67}{space 3} .1543343
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1620487{col 26}{space 2} .0308346{col 37}{space 1}   -5.26{col 46}{space 3}0.001{col 54}{space 4}-.2331534{col 67}{space 3}-.0909441
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .6864601{col 26}{space 2} .0540331{col 37}{space 1}   12.70{col 46}{space 3}0.000{col 54}{space 4} .5618596{col 67}{space 3} .8110606
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res}  .1876404
+     {txt}sigma_e {c |} {res} .04014311
+         {txt}rho {c |} {res} .95623432{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg inequality_01 L.z_gfd i.Year if rich_state==1, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        18
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8569{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0228{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1763{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}8{txt}){col 67}={col 70}{res}    44.80
+{txt}corr(u_i, Xb) = {res}0.0104{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}
+{space 9}L1. {c |}{col 14}{res}{space 2} .0149485{col 26}{space 2} .0456803{col 37}{space 1}    0.33{col 46}{space 3}0.752{col 54}{space 4}-.0903904{col 67}{space 3} .1202874
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1508541{col 26}{space 2} .0391509{col 37}{space 1}   -3.85{col 46}{space 3}0.005{col 54}{space 4}-.2411361{col 67}{space 3} -.060572
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .4178082{col 26}{space 2} .0375558{col 37}{space 1}   11.12{col 46}{space 3}0.000{col 54}{space 4} .3312043{col 67}{space 3} .5044121
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .16736777
+     {txt}sigma_e {c |} {res} .04737802
+         {txt}rho {c |} {res}  .9258121{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. * Development spending
+
+. 
+. xtreg inequality_01 z_dev i.Year if rich_state==0, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        18
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.9215{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.0912{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.1028{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}8{txt}){col 67}={col 70}{res}    44.13
+{txt}corr(u_i, Xb) = {res}-0.1445{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_dev {c |}{col 14}{res}{space 2}-.0428156{col 26}{space 2} .1231548{col 37}{space 1}   -0.35{col 46}{space 3}0.737{col 54}{space 4}-.3268111{col 67}{space 3} .2411798
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1541741{col 26}{space 2} .0604627{col 37}{space 1}   -2.55{col 46}{space 3}0.034{col 54}{space 4}-.2936013{col 67}{space 3}-.0147469
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .6926694{col 26}{space 2} .0491244{col 37}{space 1}   14.10{col 46}{space 3}0.000{col 54}{space 4} .5793882{col 67}{space 3} .8059505
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .20110167
+     {txt}sigma_e {c |} {res}  .0404719
+         {txt}rho {c |} {res} .96107461{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg inequality_01 z_dev i.Year if rich_state==1, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        18
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8695{col 63}{txt}min{col 67}={col 69}{res}         2
+{txt}     Between = {res}0.2763{col 63}{txt}avg{col 67}={col 69}{res}       2.0
+{txt}     Overall = {res}0.3557{col 63}{txt}max{col 67}={col 69}{res}         2
+
+{txt}{col 49}F({res}2{txt}, {res}8{txt}){col 67}={col 70}{res}    59.60
+{txt}corr(u_i, Xb) = {res}0.1449{txt}{col 49}Prob > F{col 67}={col 73}{res}0.0000
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}inequalit~01{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_dev {c |}{col 14}{res}{space 2} .0580885{col 26}{space 2} .0755998{col 37}{space 1}    0.77{col 46}{space 3}0.464{col 54}{space 4} -.116245{col 67}{space 3}  .232422
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2019  {c |}{col 14}{res}{space 2}-.1714209{col 26}{space 2} .0539762{col 37}{space 1}   -3.18{col 46}{space 3}0.013{col 54}{space 4}-.2958903{col 67}{space 3}-.0469515
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2} .4421801{col 26}{space 2} .0529458{col 37}{space 1}    8.35{col 46}{space 3}0.000{col 54}{space 4} .3200869{col 67}{space 3} .5642733
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res}  .1491544
+     {txt}sigma_e {c |} {res} .04524842
+         {txt}rho {c |} {res} .91572483{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg Dev_exp Gross_fiscal_deficit Outstanding_liabilities i.Year if rich_state==0, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        90
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8901{col 63}{txt}min{col 67}={col 69}{res}        10
+{txt}     Between = {res}0.7544{col 63}{txt}avg{col 67}={col 69}{res}      10.0
+{txt}     Overall = {res}0.7686{col 63}{txt}max{col 67}={col 69}{res}        10
+
+{col 49}{help j_robustsingular##|_new:F(8, 8)}{col 67}{txt}={col 70}{res}        .
+{txt}corr(u_i, Xb) = {res}0.3328{txt}{col 49}Prob > F{col 67}={col 73}{res}     .
+
+{txt}{ralign 89:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 24}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 25}{c |}{col 37}    Robust
+{col 1}                Dev_exp{col 25}{c |} Coefficient{col 37}  std. err.{col 49}      t{col 57}   P>|t|{col 65}     [95% con{col 78}f. interval]
+{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 3}Gross_fiscal_deficit {c |}{col 25}{res}{space 2} .2288417{col 37}{space 2}  .082213{col 48}{space 1}    2.78{col 57}{space 3}0.024{col 65}{space 4} .0392582{col 78}{space 3} .4184252
+{txt}Outstanding_liabilities {c |}{col 25}{res}{space 2} .1836948{col 37}{space 2} .0780206{col 48}{space 1}    2.35{col 57}{space 3}0.046{col 65}{space 4} .0037789{col 78}{space 3} .3636106
+{txt}{space 23} {c |}
+{space 19}Year {c |}
+{space 18}2015  {c |}{col 25}{res}{space 2} 5500.276{col 37}{space 2} 3808.371{col 48}{space 1}    1.44{col 57}{space 3}0.187{col 65}{space 4}-3281.842{col 78}{space 3} 14282.39
+{txt}{space 18}2016  {c |}{col 25}{res}{space 2} 12254.67{col 37}{space 2} 4181.534{col 48}{space 1}    2.93{col 57}{space 3}0.019{col 65}{space 4} 2612.032{col 78}{space 3}  21897.3
+{txt}{space 18}2017  {c |}{col 25}{res}{space 2} 12502.73{col 37}{space 2} 7292.706{col 48}{space 1}    1.71{col 57}{space 3}0.125{col 65}{space 4}-4314.278{col 78}{space 3} 29319.74
+{txt}{space 18}2018  {c |}{col 25}{res}{space 2} 19859.18{col 37}{space 2} 8173.648{col 48}{space 1}    2.43{col 57}{space 3}0.041{col 65}{space 4} 1010.718{col 78}{space 3} 38707.65
+{txt}{space 18}2019  {c |}{col 25}{res}{space 2} 16680.25{col 37}{space 2} 8259.221{col 48}{space 1}    2.02{col 57}{space 3}0.078{col 65}{space 4}-2365.549{col 78}{space 3} 35726.05
+{txt}{space 18}2020  {c |}{col 25}{res}{space 2} 8864.063{col 37}{space 2} 12125.68{col 48}{space 1}    0.73{col 57}{space 3}0.486{col 65}{space 4} -19097.8{col 78}{space 3} 36825.93
+{txt}{space 18}2021  {c |}{col 25}{res}{space 2} 25914.03{col 37}{space 2} 14329.03{col 48}{space 1}    1.81{col 57}{space 3}0.108{col 65}{space 4}-7128.785{col 78}{space 3} 58956.84
+{txt}{space 18}2022  {c |}{col 25}{res}{space 2} 36981.95{col 37}{space 2} 14721.23{col 48}{space 1}    2.51{col 57}{space 3}0.036{col 65}{space 4} 3034.732{col 78}{space 3} 70929.18
+{txt}{space 18}2023  {c |}{col 25}{res}{space 2}  50468.4{col 37}{space 2} 17837.03{col 48}{space 1}    2.83{col 57}{space 3}0.022{col 65}{space 4} 9336.123{col 78}{space 3} 91600.68
+{txt}{space 23} {c |}
+{space 18}_cons {c |}{col 25}{res}{space 2}  42273.8{col 37}{space 2} 14511.83{col 48}{space 1}    2.91{col 57}{space 3}0.019{col 65}{space 4} 8809.466{col 78}{space 3} 75738.14
+{txt}{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+                sigma_u {c |} {res} 30492.653
+                {txt}sigma_e {c |} {res} 12677.471
+                    {txt}rho {c |} {res} .85262237{txt}   (fraction of variance due to u_i)
+{hline 24}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. xtreg Dev_exp Gross_fiscal_deficit Outstanding_liabilities i.Year if rich_state==1, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        90
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8389{col 63}{txt}min{col 67}={col 69}{res}        10
+{txt}     Between = {res}0.8412{col 63}{txt}avg{col 67}={col 69}{res}      10.0
+{txt}     Overall = {res}0.7948{col 63}{txt}max{col 67}={col 69}{res}        10
+
+{col 49}{help j_robustsingular##|_new:F(8, 8)}{col 67}{txt}={col 70}{res}        .
+{txt}corr(u_i, Xb) = {res}0.4925{txt}{col 49}Prob > F{col 67}={col 73}{res}     .
+
+{txt}{ralign 89:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 24}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 25}{c |}{col 37}    Robust
+{col 1}                Dev_exp{col 25}{c |} Coefficient{col 37}  std. err.{col 49}      t{col 57}   P>|t|{col 65}     [95% con{col 78}f. interval]
+{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 3}Gross_fiscal_deficit {c |}{col 25}{res}{space 2} .7824177{col 37}{space 2}  .452762{col 48}{space 1}    1.73{col 57}{space 3}0.122{col 65}{space 4}-.2616533{col 78}{space 3} 1.826489
+{txt}Outstanding_liabilities {c |}{col 25}{res}{space 2} .1629577{col 37}{space 2} .0593279{col 48}{space 1}    2.75{col 57}{space 3}0.025{col 65}{space 4} .0261473{col 78}{space 3}  .299768
+{txt}{space 23} {c |}
+{space 19}Year {c |}
+{space 18}2015  {c |}{col 25}{res}{space 2} 1809.908{col 37}{space 2} 2510.963{col 48}{space 1}    0.72{col 57}{space 3}0.492{col 65}{space 4}-3980.382{col 78}{space 3} 7600.198
+{txt}{space 18}2016  {c |}{col 25}{res}{space 2} 646.7742{col 37}{space 2} 6423.575{col 48}{space 1}    0.10{col 57}{space 3}0.922{col 65}{space 4}-14166.02{col 78}{space 3} 15459.57
+{txt}{space 18}2017  {c |}{col 25}{res}{space 2} 10752.19{col 37}{space 2} 7051.779{col 48}{space 1}    1.52{col 57}{space 3}0.166{col 65}{space 4}-5509.237{col 78}{space 3} 27013.62
+{txt}{space 18}2018  {c |}{col 25}{res}{space 2} 9949.034{col 37}{space 2} 6995.205{col 48}{space 1}    1.42{col 57}{space 3}0.193{col 65}{space 4}-6181.938{col 78}{space 3} 26080.01
+{txt}{space 18}2019  {c |}{col 25}{res}{space 2} 5904.157{col 37}{space 2} 6379.897{col 48}{space 1}    0.93{col 57}{space 3}0.382{col 65}{space 4}-8807.912{col 78}{space 3} 20616.23
+{txt}{space 18}2020  {c |}{col 25}{res}{space 2}-6869.997{col 37}{space 2} 9823.523{col 48}{space 1}   -0.70{col 57}{space 3}0.504{col 65}{space 4}-29523.08{col 78}{space 3} 15783.09
+{txt}{space 18}2021  {c |}{col 25}{res}{space 2}   2574.9{col 37}{space 2}  10975.1{col 48}{space 1}    0.23{col 57}{space 3}0.820{col 65}{space 4}-22733.72{col 78}{space 3} 27883.52
+{txt}{space 18}2022  {c |}{col 25}{res}{space 2} 12720.36{col 37}{space 2} 14437.45{col 48}{space 1}    0.88{col 57}{space 3}0.404{col 65}{space 4}-20572.47{col 78}{space 3} 46013.19
+{txt}{space 18}2023  {c |}{col 25}{res}{space 2} 15477.11{col 37}{space 2} 17409.46{col 48}{space 1}    0.89{col 57}{space 3}0.400{col 65}{space 4}-24669.17{col 78}{space 3} 55623.38
+{txt}{space 23} {c |}
+{space 18}_cons {c |}{col 25}{res}{space 2} 23847.29{col 37}{space 2} 11651.93{col 48}{space 1}    2.05{col 57}{space 3}0.075{col 65}{space 4}-3022.112{col 78}{space 3} 50716.69
+{txt}{hline 24}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+                sigma_u {c |} {res} 33954.253
+                {txt}sigma_e {c |} {res} 15248.827
+                    {txt}rho {c |} {res} .83216133{txt}   (fraction of variance due to u_i)
+{hline 24}{c BT}{hline 64}
+
+{com}. 
+. 
+. 
+. xtreg z_dev z_gfd z_debt i.Year if rich_state==0, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        90
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8901{col 63}{txt}min{col 67}={col 69}{res}        10
+{txt}     Between = {res}0.7544{col 63}{txt}avg{col 67}={col 69}{res}      10.0
+{txt}     Overall = {res}0.7686{col 63}{txt}max{col 67}={col 69}{res}        10
+
+{col 49}{help j_robustsingular##|_new:F(8, 8)}{col 67}{txt}={col 70}{res}        .
+{txt}corr(u_i, Xb) = {res}0.3328{txt}{col 49}Prob > F{col 67}={col 73}{res}     .
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}       z_dev{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}{col 14}{res}{space 2} .0722051{col 26}{space 2} .0259402{col 37}{space 1}    2.78{col 46}{space 3}0.024{col 54}{space 4} .0123869{col 67}{space 3} .1320232
+{txt}{space 6}z_debt {c |}{col 14}{res}{space 2} .4923504{col 26}{space 2} .2091158{col 37}{space 1}    2.35{col 46}{space 3}0.046{col 54}{space 4} .0101285{col 67}{space 3} .9745724
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2015  {c |}{col 14}{res}{space 2}  .084249{col 26}{space 2} .0583337{col 37}{space 1}    1.44{col 46}{space 3}0.187{col 54}{space 4}-.0502687{col 67}{space 3} .2187667
+{txt}{space 7}2016  {c |}{col 14}{res}{space 2} .1877075{col 26}{space 2} .0640495{col 37}{space 1}    2.93{col 46}{space 3}0.019{col 54}{space 4} .0400091{col 67}{space 3}  .335406
+{txt}{space 7}2017  {c |}{col 14}{res}{space 2} .1915072{col 26}{space 2}  .111704{col 37}{space 1}    1.71{col 46}{space 3}0.125{col 54}{space 4}-.0660827{col 67}{space 3} .4490972
+{txt}{space 7}2018  {c |}{col 14}{res}{space 2} .3041877{col 26}{space 2} .1251976{col 37}{space 1}    2.43{col 46}{space 3}0.041{col 54}{space 4} .0154815{col 67}{space 3}  .592894
+{txt}{space 7}2019  {c |}{col 14}{res}{space 2} .2554952{col 26}{space 2} .1265084{col 37}{space 1}    2.02{col 46}{space 3}0.078{col 54}{space 4}-.0362336{col 67}{space 3} .5472241
+{txt}{space 7}2020  {c |}{col 14}{res}{space 2} .1357729{col 26}{space 2} .1857318{col 37}{space 1}    0.73{col 46}{space 3}0.486{col 54}{space 4}-.2925253{col 67}{space 3} .5640712
+{txt}{space 7}2021  {c |}{col 14}{res}{space 2} .3969311{col 26}{space 2} .2194811{col 37}{space 1}    1.81{col 46}{space 3}0.108{col 54}{space 4}-.1091931{col 67}{space 3} .9030554
+{txt}{space 7}2022  {c |}{col 14}{res}{space 2} .5664611{col 26}{space 2} .2254885{col 37}{space 1}    2.51{col 46}{space 3}0.036{col 54}{space 4} .0464838{col 67}{space 3} 1.086438
+{txt}{space 7}2023  {c |}{col 14}{res}{space 2} .7730361{col 26}{space 2} .2732139{col 37}{space 1}    2.83{col 46}{space 3}0.022{col 54}{space 4} .1430037{col 67}{space 3} 1.403069
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2}-.1346736{col 26}{space 2} .1431592{col 37}{space 1}   -0.94{col 46}{space 3}0.374{col 54}{space 4}-.4647993{col 67}{space 3} .1954522
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .46706299
+     {txt}sigma_e {c |} {res} .19418373
+         {txt}rho {c |} {res} .85262238{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. 
+. xtreg z_dev z_gfd z_debt i.Year if rich_state==1, fe vce(robust)
+{res}
+{txt}Fixed-effects (within) regression{col 49}Number of obs{col 67}={col 69}{res}        90
+{txt}Group variable: {res}state_id{txt}{col 49}Number of groups{col 67}={col 69}{res}         9
+
+{txt}R-squared:{col 49}Obs per group:
+     Within  = {res}0.8389{col 63}{txt}min{col 67}={col 69}{res}        10
+{txt}     Between = {res}0.8412{col 63}{txt}avg{col 67}={col 69}{res}      10.0
+{txt}     Overall = {res}0.7948{col 63}{txt}max{col 67}={col 69}{res}        10
+
+{col 49}{help j_robustsingular##|_new:F(8, 8)}{col 67}{txt}={col 70}{res}        .
+{txt}corr(u_i, Xb) = {res}0.4925{txt}{col 49}Prob > F{col 67}={col 73}{res}     .
+
+{txt}{ralign 78:(Std. err. adjusted for {res:9} clusters in {res:state_id})}
+{hline 13}{c TT}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{col 14}{c |}{col 26}    Robust
+{col 1}       z_dev{col 14}{c |} Coefficient{col 26}  std. err.{col 38}      t{col 46}   P>|t|{col 54}     [95% con{col 67}f. interval]
+{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+{space 7}z_gfd {c |}{col 14}{res}{space 2} .2468717{col 26}{space 2} .1428573{col 37}{space 1}    1.73{col 46}{space 3}0.122{col 54}{space 4}-.0825579{col 67}{space 3} .5763012
+{txt}{space 6}z_debt {c |}{col 14}{res}{space 2} .4367696{col 26}{space 2} .1590144{col 37}{space 1}    2.75{col 46}{space 3}0.025{col 54}{space 4} .0700817{col 67}{space 3} .8034576
+{txt}{space 12} {c |}
+{space 8}Year {c |}
+{space 7}2015  {c |}{col 14}{res}{space 2} .0277228{col 26}{space 2}  .038461{col 37}{space 1}    0.72{col 46}{space 3}0.492{col 54}{space 4}-.0609684{col 67}{space 3}  .116414
+{txt}{space 7}2016  {c |}{col 14}{res}{space 2} .0099068{col 26}{space 2} .0983914{col 37}{space 1}    0.10{col 46}{space 3}0.922{col 54}{space 4}-.2169841{col 67}{space 3} .2367977
+{txt}{space 7}2017  {c |}{col 14}{res}{space 2} .1646938{col 26}{space 2} .1080137{col 37}{space 1}    1.52{col 46}{space 3}0.166{col 54}{space 4}-.0843862{col 67}{space 3} .4137739
+{txt}{space 7}2018  {c |}{col 14}{res}{space 2} .1523916{col 26}{space 2} .1071472{col 37}{space 1}    1.42{col 46}{space 3}0.193{col 54}{space 4}-.0946901{col 67}{space 3} .3994734
+{txt}{space 7}2019  {c |}{col 14}{res}{space 2} .0904353{col 26}{space 2} .0977223{col 37}{space 1}    0.93{col 46}{space 3}0.382{col 54}{space 4}-.1349128{col 67}{space 3} .3157834
+{txt}{space 7}2020  {c |}{col 14}{res}{space 2}-.1052293{col 26}{space 2} .1504692{col 37}{space 1}   -0.70{col 46}{space 3}0.504{col 54}{space 4}-.4522118{col 67}{space 3} .2417532
+{txt}{space 7}2021  {c |}{col 14}{res}{space 2} .0394403{col 26}{space 2} .1681081{col 37}{space 1}    0.23{col 46}{space 3}0.820{col 54}{space 4}-.3482177{col 67}{space 3} .4270984
+{txt}{space 7}2022  {c |}{col 14}{res}{space 2} .1948407{col 26}{space 2} .2211418{col 37}{space 1}    0.88{col 46}{space 3}0.404{col 54}{space 4}-.3151132{col 67}{space 3} .7047946
+{txt}{space 7}2023  {c |}{col 14}{res}{space 2} .2370664{col 26}{space 2} .2666646{col 37}{space 1}    0.89{col 46}{space 3}0.400{col 54}{space 4}-.3778633{col 67}{space 3} .8519961
+{txt}{space 12} {c |}
+{space 7}_cons {c |}{col 14}{res}{space 2}-.2526184{col 26}{space 2} .0998793{col 37}{space 1}   -2.53{col 46}{space 3}0.035{col 54}{space 4}-.4829404{col 67}{space 3}-.0222964
+{txt}{hline 13}{c +}{hline 11}{hline 11}{hline 9}{hline 8}{hline 13}{hline 12}
+     sigma_u {c |} {res} .52008509
+     {txt}sigma_e {c |} {res} .23356978
+         {txt}rho {c |} {res} .83216133{txt}   (fraction of variance due to u_i)
+{hline 13}{c BT}{hline 64}
+
+{com}. * Development growth: state-wise trend in Dev_exp
+
+. 
+. bysort state_id: egen mean_year = mean(Year)
+
+. 
+. gen t = Year - mean_year
+
+. 
+. 
+. 
+. bysort state_id: egen dev_growth = mean(Dev_exp * t) / mean(t^2)
+{err}varlist not allowed
+{txt}{search r(101), local:r(101);}
+
+{com}. gen dev_t = Dev_exp * t
+
+. 
+. gen t_sq  = t^2
+
+. bysort state_id: egen mean_dev_t = mean(dev_t)
+
+. 
+. bysort state_id: egen mean_t_sq  = mean(t_sq)
+
+. gen dev_growth = mean_dev_t / mean_t_sq
+
+. gen ineq_t = inequality_01 * t
+{txt}(144 missing values generated)
+
+{com}. 
+. 
+. 
+. bysort state_id: egen mean_ineq_t = mean(ineq_t)
+
+. 
+. 
+. 
+. gen ineq_growth = mean_ineq_t / mean_t_sq
+
+. summ dev_growth ineq_growth
+
+{txt}    Variable {c |}        Obs        Mean    Std. dev.       Min        Max
+{hline 13}{c +}{hline 57}
+{space 2}dev_growth {c |}{res}        180    9708.958    5361.535   806.9081   21809.69
+{txt}{space 1}ineq_growth {c |}{res}        180   -.1063713    .0410997  -.1858379  -.0356735
+
+{com}. 
+. list State dev_growth ineq_growth if missing(dev_growth)
+
+. gen dev_growth_cat = dev_growth > 0
+
+. 
+. label define devlbl 1 "High Dev Growth" 0 "Low Dev Growth"
+
+. 
+. label values dev_growth_cat devlbl
+
+. 
+. 
+. 
+. gen outcome_cat = ineq_growth < 0
+
+. 
+. label define outlbl 1 "Improving Outcomes" 0 "Worsening Outcomes"
+
+. 
+. label values outcome_cat outlbl
+
+. gen dev_outcome_class = ""
+{txt}(180 missing values generated)
+
+{com}. 
+. 
+. 
+. replace dev_outcome_class = "High Dev Growth & Improving Outcomes" if dev_growth_cat==1 & outcome_cat==1
+{txt}variable {bf}{res}dev_outcome_class{sf}{txt} was {bf}{res}str1{sf}{txt} now {bf}{res}str36{sf}
+{txt}(180 real changes made)
+
+{com}. 
+. 
+. 
+. replace dev_outcome_class = "High Dev Growth & Worsening Outcomes" if dev_growth_cat==1 & outcome_cat==0
+{txt}(0 real changes made)
+
+{com}. 
+. 
+. 
+. replace dev_outcome_class = "Low Dev Growth & Improving Outcomes" if dev_growth_cat==0 & outcome_cat==1
+{txt}(0 real changes made)
+
+{com}. 
+. 
+. 
+. replace dev_outcome_class = "Low Dev Growth & Worsening Outcomes" if dev_growth_cat==0 & outcome_cat==0
+{txt}(0 real changes made)
+
+{com}. preserve
+
+. 
+. keep State dev_outcome_class
+
+. 
+. duplicates drop
+
+{p 0 4}{txt}Duplicates in terms of {txt} all variables{p_end}
+
+(162 observations deleted)
+
+{com}. 
+. sort dev_outcome_class State
+
+. 
+. list State dev_outcome_class, sepby(dev_outcome_class)
+{txt}
+     {c TLC}{hline 16}{c -}{hline 38}{c TRC}
+     {c |} {res}         State                      dev_outcome_class {txt}{c |}
+     {c LT}{hline 16}{c -}{hline 38}{c RT}
+  1. {c |} {res}Andhra Pradesh   High Dev Growth & Improving Outcomes {txt}{c |}
+  2. {c |} {res}         Bihar   High Dev Growth & Improving Outcomes {txt}{c |}
+  3. {c |} {res}  Chhattisgarh   High Dev Growth & Improving Outcomes {txt}{c |}
+  4. {c |} {res}           Goa   High Dev Growth & Improving Outcomes {txt}{c |}
+  5. {c |} {res}       Gujarat   High Dev Growth & Improving Outcomes {txt}{c |}
+  6. {c |} {res}       Haryana   High Dev Growth & Improving Outcomes {txt}{c |}
+  7. {c |} {res}     Jharkhand   High Dev Growth & Improving Outcomes {txt}{c |}
+  8. {c |} {res}     Karnataka   High Dev Growth & Improving Outcomes {txt}{c |}
+  9. {c |} {res}        Kerala   High Dev Growth & Improving Outcomes {txt}{c |}
+ 10. {c |} {res}Madhya Pradesh   High Dev Growth & Improving Outcomes {txt}{c |}
+ 11. {c |} {res}   Maharashtra   High Dev Growth & Improving Outcomes {txt}{c |}
+ 12. {c |} {res}        Odisha   High Dev Growth & Improving Outcomes {txt}{c |}
+ 13. {c |} {res}        Punjab   High Dev Growth & Improving Outcomes {txt}{c |}
+ 14. {c |} {res}     Rajasthan   High Dev Growth & Improving Outcomes {txt}{c |}
+ 15. {c |} {res}    Tamil Nadu   High Dev Growth & Improving Outcomes {txt}{c |}
+ 16. {c |} {res}     Telangana   High Dev Growth & Improving Outcomes {txt}{c |}
+ 17. {c |} {res} Uttar Pradesh   High Dev Growth & Improving Outcomes {txt}{c |}
+ 18. {c |} {res}   West Bengal   High Dev Growth & Improving Outcomes {txt}{c |}
+     {c BLC}{hline 16}{c -}{hline 38}{c BRC}
+
+{com}. 
+. restore
+
+. log close
+      {txt}name:  {res}<unnamed>
+       {txt}log:  {res}C:\Users\aksha\OneDrive\Desktop\NITI Aayog\final_log_1.smcl
+  {txt}log type:  {res}smcl
+ {txt}closed on:  {res} 7 Jan 2026, 14:32:57
+{txt}{.-}
+{smcl}
+{txt}{sf}{ul off}
